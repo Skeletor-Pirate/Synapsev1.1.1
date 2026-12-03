@@ -1,87 +1,48 @@
-<div align="center">
-<img width="1200" height="475" alt="Synapse OS" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Synapse OS
 
-# Synapse OS (v1.1.1)
+[![CI](https://github.com/Skeletor-Pirate/Synapsev1.1.1/actions/workflows/ci.yml/badge.svg)](https://github.com/Skeletor-Pirate/Synapsev1.1.1/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](LICENSE.txt)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
 
-Synapse OS is a fully functional, AI-powered Web Operating System built on top of Next.js 15. It features a complete desktop environment, built-in productivity applications, and deep AI integrations powered by OpenRouter and Gemini 3.
+**Synapse OS** is an open-source, web-native AI Operating System built with Next.js 15, React 19, Tailwind CSS v4, Cloud Firestore, and PostgreSQL (`pgvector`). It combines a responsive desktop/mobile window manager with executive finance tools, hybrid RAG knowledge retrieval, and a modular **Skills Studio**.
 
-## 🌟 Key Features
+## Key Capabilities
 
-*   **Desktop Environment:** A rich, interactive Web OS shell featuring a Taskbar, App Drawer, window management, and MacOS-style Control Center.
-*   **Integrated AI Assistant (Velyra):** A system-wide intelligent assistant capable of scheduling meetings, sending emails, running web searches, and querying internal company data.
-*   **Built-in Applications:**
-    *   **Google App:** Real-time web and image search powered by the Gemini 3 API.
-    *   **Mail App:** Fully functional email client integrated with Nodemailer.
-    *   **Dashboard & Analytics:** Real-time financial and data visualization widgets.
-    *   **File Explorer & Notes:** Local file system management and markdown notes.
-    *   **Terminal, Calendar, Calculator & More!**
-*   **Knowledge Base (RAG):** Built-in Retrieval-Augmented Generation utilizing PostgreSQL vector storage for secure internal document indexing.
+- **Web-Native & Mobile-Optimized Shell**: Draggable desktop windows (`Cmd/Ctrl + Space` launcher), edge-to-edge mobile sheets, PWA manifest & service worker, and keyboard-accessible focus states.
+- **Synapse Skills Studio**: Enable, author, execute, and export (`SKILL.md`) modular agent skills (`/audit`, `/forecast`, `/tax-check`, `/vendor-brief`, `/research`, `/triage`).
+- **Executive & Productivity Apps**: Dashboard, SpendSense, PredictiveAR, TaxPilot, VendorIQ, InvestIQ, FP&A Studio, Mail, Calendar, Notes, Terminal, File Explorer, Knowledge Base, and Velyra AI.
+- **Production Security**: `zod`-validated server actions, safe recursive-descent math parsing (no `eval`), parameterized SQL with column allowlists, CSRF-protected OAuth, HTTP security headers, and org-scoped Firestore RBAC rules.
 
-## 🚀 Getting Started
-
-### Prerequisites
-*   Node.js 18+
-*   NPM or Yarn
-*   A Gemini API Key (for Google Search and Voice Assistant fallback)
-*   An OpenRouter API Key (for primary AI interactions)
-
-### 1. Installation
-
-Clone the repository and install the dependencies:
+## Quick Start
 
 ```bash
 git clone https://github.com/Skeletor-Pirate/Synapsev1.1.1.git
 cd Synapsev1.1.1
-npm install
-```
-
-### 2. Environment Variables
-
-Create a `.env` file in the root directory (or rename `.env.example` to `.env`) and configure the following variables. 
-
-> **Important:** To deploy the app to Vercel/Netlify, make sure you add these variables to your deployment dashboard!
-
-```env
-# Primary AI Keys
-NEXT_PUBLIC_OPENROUTER_API_KEY=your_openrouter_key
-NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_key
-
-# Email Configuration
-GMAIL_USER=your_email@gmail.com
-GMAIL_APP_PASSWORD=your_app_password
-
-# Database / Other (Optional)
-POSTGRES_URL=your_postgres_url
-```
-
-### 3. Run the Development Server
-
-Start the application locally:
-
-```bash
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to enter the OS.
+Open `http://localhost:3000`. See [`.env.example`](.env.example) for required and optional API keys.
 
-## ☁️ Deployment
+## Verification
 
-Since Synapse OS utilizes **Next.js Server Actions** and **API Routes**, it cannot be deployed to static hosts like GitHub Pages. 
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-We highly recommend deploying to **Vercel**:
-1. Push this repository to GitHub.
-2. Import the project in Vercel.
-3. Add your Environment Variables.
-4. Deploy!
+## Documentation
 
-## 🛠 Tech Stack
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Skills System](docs/SKILLS.md)
+- [Wiki Home](docs/wiki/Home.md)
+- [Security Policy](SECURITY.md)
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md)
 
-*   **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
-*   **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-*   **UI/Animations:** Framer Motion & Lucide React
-*   **AI Integrations:** OpenAI SDK, `@google/genai` (Gemini 3)
-*   **Database:** Firebase & PostgreSQL (Vector)
+## Deployment
 
----
-*Built as a next-generation AI-native workspace.*
+Synapse OS uses Next.js Server Actions and API Routes. Deploy to **Vercel**, **Netlify**, or any Node.js 20+ host (static-only hosts like GitHub Pages are not supported). Set your environment variables from `.env.example` in your hosting provider's dashboard before deploying.

@@ -26,7 +26,8 @@ import {
   Mail as MailIcon,
   Bot,
   Info,
-  Layers
+  Layers,
+  Puzzle
 } from 'lucide-react';
 
 import Dashboard from '@/components/apps/Dashboard';
@@ -55,6 +56,7 @@ import AssistantApp from '@/components/apps/Assistant';
 import VoiceApp from '@/components/apps/VoiceApp';
 import AboutApp from '@/components/apps/AboutApp';
 import ServicesApp from '@/components/apps/ServicesApp';
+import SkillsApp from '@/components/apps/SkillsApp';
 
 export type AppId = 
   | 'dashboard' 
@@ -82,7 +84,8 @@ export type AppId =
   | 'mail'
   | 'assistant'
   | 'about'
-  | 'services';
+  | 'services'
+  | 'skills';
 
 export interface AppDefinition {
   id: AppId;
@@ -99,6 +102,7 @@ export interface AppDefinition {
  */
 export const AppRegistry: AppDefinition[] = [
   { id: 'aibrain', name: 'Velyra', icon: Sparkles, color: 'bg-gradient-to-br from-violet-400 to-indigo-500', component: AIBrain },
+  { id: 'skills', name: 'Skills', icon: Puzzle, color: 'bg-gradient-to-br from-cyan-400 to-teal-600', component: SkillsApp },
   { id: 'mail', name: 'Mail', icon: MailIcon, color: 'bg-gradient-to-br from-red-400 to-red-600', component: MailApp },
   { id: 'calendar', name: 'Calendar', icon: LayoutDashboard, color: 'bg-gradient-to-br from-rose-400 to-rose-600', component: Calendar },
   { id: 'dashboard', name: 'Dashboard', icon: LayoutDashboard, color: 'bg-gradient-to-br from-blue-500 to-blue-700', component: Dashboard },

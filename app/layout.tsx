@@ -1,6 +1,7 @@
-import type {Metadata} from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import { ClientProviders } from '@/components/Providers';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -14,20 +15,37 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#090b10',
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://synapse.dev'),
-  title: 'Synapse OS — AI-Native CFO Operating System',
-  description: 'Enterprise-grade AI operating system for finance teams. Real-time financial intelligence, autonomous agents, and predictive analytics.',
+  metadataBase: new URL(process.env.APP_URL || 'https://synapse.dev'),
+  title: 'Synapse OS — AI-Native Executive Operating System',
+  description:
+    'Web-native AI operating system for executive intelligence, real-time financial analytics, and modular agent skills.',
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: '/icon.svg',
+    apple: '/icon.svg',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Synapse OS',
+  },
   alternates: {
     canonical: '/',
-  }
+  },
 };
-import { ClientProviders } from '@/components/Providers';
 
-export default function RootLayout({children}: {children: React.ReactNode}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`dark ${inter.variable} ${jetbrainsMono.variable}`}>
-      <body>
+      <body className="antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
         <ClientProviders />
         {children}
       </body>

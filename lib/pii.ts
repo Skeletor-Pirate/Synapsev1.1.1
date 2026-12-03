@@ -46,12 +46,11 @@ export function unmaskPII(maskedText: string, mapping: Record<string, string>) {
     return acc;
   }, {} as Record<string, string>);
 
-  // Replace tokens with original values
+  // Replace tokens with original values using a function replacer to avoid $1/$& injection
   for (const [token, original] of Object.entries(reverseMapping)) {
-    // Escape token for regex
-    const escapedToken = token.replace(/\[/g, '\\[').replace(/\]/g, '\\]');
+    const escapedToken = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(escapedToken, 'g');
-    unmaskedText = unmaskedText.replace(regex, original as string);
+    unmaskedText = unmaskedText.replace(regex, () => original);
   }
 
   return unmaskedText;

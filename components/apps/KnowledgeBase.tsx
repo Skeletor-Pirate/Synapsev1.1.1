@@ -136,10 +136,10 @@ export default function KnowledgeBase() {
           <h3 className="text-sm font-medium text-zinc-400 mt-4">Try asking the Voice Assistant:</h3>
           <ul className="space-y-3 mt-2">
             <li className="p-3 rounded-lg bg-black/40 border border-white/5 text-sm">
-              "What were the key takeaways from the Q3 EBITA meeting?"
+              &ldquo;What were the key takeaways from the Q3 EBITA meeting?&rdquo;
             </li>
             <li className="p-3 rounded-lg bg-black/40 border border-white/5 text-sm">
-              "Search company records for our cloud infrastructure budget."
+              &ldquo;Search company records for our cloud infrastructure budget.&rdquo;
             </li>
           </ul>
 
