@@ -138,6 +138,7 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
   
   const streamerRef = useRef<AudioStreamer | null>(null);
   const sessionRef = useRef<any>(null);
+  const startVoiceRef = useRef<() => Promise<void>>(async () => {});
 
   useEffect(() => {
     const checkRegistration = async () => {
@@ -146,7 +147,7 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
       const snap = await getDoc(docRef);
       if (snap.exists() && snap.data().voiceRegistered) {
         setIsRegistered(true);
-        startVoice();
+        startVoiceRef.current();
       } else {
         setIsRegistered(false);
         setStatus('Voice Registration Required');
@@ -392,6 +393,8 @@ export default function VoiceAssistant({ user, onClose }: { user: any, onClose: 
       setIsListening(false);
     }
   };
+
+  startVoiceRef.current = startVoice;
 
   const stopVoice = () => {
     if (sessionRef.current) {
