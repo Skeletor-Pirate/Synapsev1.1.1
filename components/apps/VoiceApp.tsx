@@ -14,61 +14,30 @@ export default function VoiceApp() {
   
   const recognitionRef = useRef<any>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
+  const handleSpeechSubmitRef = useRef<() => Promise<void>>(async () => {});
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      synthRef.current = window.speechSynthesis;
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (SpeechRecognition) {
-        recognitionRef.current = new SpeechRecognition();
-        recognitionRef.current.continuous = true;
-        recognitionRef.current.interimResults = true;
-        
-        recognitionRef.current.onresult = (event: any) => {
-          let currentTranscript = '';
-          for (let i = event.resultIndex; i < event.results.length; ++i) {
-            currentTranscript += event.results[i][0].transcript;
-          }
-          setTranscript(currentTranscript);
-          
-          // Auto-submit if the user stops talking (since continuous is true)
-          clearTimeout((window as any).speechTimeout);
-          (window as any).speechTimeout = setTimeout(() => {
-            if (recognitionRef.current) recognitionRef.current.stop();
-          }, 2000);
-        };
-        
-        recognitionRef.current.onerror = (event: any) => {
-          console.error('Speech recognition error', event.error);
-          setResponse(`Mic Error: ${event.error}. Please ensure microphone permissions are granted and you are not using Brave/Firefox which may block this API.`);
-          setState('error');
-          setTimeout(() => setState('idle'), 5000);
-        };
-        
-        recognitionRef.current.onend = () => {
-          if (state === 'listening') {
-            handleSpeechSubmit();
-          }
-        };
-      }
+  const speak = useCallback((text: string) => {
+    if (!synthRef.current || isMuted) {
+      setState('idle');
+      return;
     }
     
-    return () => {
-      if (synthRef.current) synthRef.current.cancel();
-      if (recognitionRef.current) recognitionRef.current.abort();
+    setState('speaking');
+    const utterance = new SpeechSynthesisUtterance(text);
+    // Try to find a premium/natural sounding English voice
+    const voices = synthRef.current.getVoices();
+    const premiumVoice = voices.find(v => v.lang.includes('en') && (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')));
+    if (premiumVoice) utterance.voice = premiumVoice;
+    
+    utterance.pitch = 1.0;
+    utterance.rate = 1.05;
+    
+    utterance.onend = () => {
+      setState('idle');
     };
-  }, [state]);
-
-  const toggleListening = () => {
-    if (state === 'listening') {
-      recognitionRef.current?.stop();
-    } else {
-      setTranscript('');
-      setResponse('');
-      setState('listening');
-      recognitionRef.current?.start();
-    }
-  };
+    
+    synthRef.current.speak(utterance);
+  }, [isMuted]);
 
   const handleSpeechSubmit = useCallback(async () => {
     if (!transcript.trim()) {
@@ -123,29 +92,63 @@ export default function VoiceApp() {
       setState('error');
       setTimeout(() => setState('idle'), 3000);
     }
-  }, [transcript]);
+  }, [transcript, speak]);
 
-  const speak = (text: string) => {
-    if (!synthRef.current || isMuted) {
-      setState('idle');
-      return;
+  handleSpeechSubmitRef.current = handleSpeechSubmit;
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      synthRef.current = window.speechSynthesis;
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = true;
+        recognitionRef.current.interimResults = true;
+        
+        recognitionRef.current.onresult = (event: any) => {
+          let currentTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            currentTranscript += event.results[i][0].transcript;
+          }
+          setTranscript(currentTranscript);
+          
+          // Auto-submit if the user stops talking (since continuous is true)
+          clearTimeout((window as any).speechTimeout);
+          (window as any).speechTimeout = setTimeout(() => {
+            if (recognitionRef.current) recognitionRef.current.stop();
+          }, 2000);
+        };
+        
+        recognitionRef.current.onerror = (event: any) => {
+          console.error('Speech recognition error', event.error);
+          setResponse(`Mic Error: ${event.error}. Please ensure microphone permissions are granted and you are not using Brave/Firefox which may block this API.`);
+          setState('error');
+          setTimeout(() => setState('idle'), 5000);
+        };
+        
+        recognitionRef.current.onend = () => {
+          if (state === 'listening') {
+            handleSpeechSubmitRef.current();
+          }
+        };
+      }
     }
     
-    setState('speaking');
-    const utterance = new SpeechSynthesisUtterance(text);
-    // Try to find a premium/natural sounding English voice
-    const voices = synthRef.current.getVoices();
-    const premiumVoice = voices.find(v => v.lang.includes('en') && (v.name.includes('Google') || v.name.includes('Premium') || v.name.includes('Natural')));
-    if (premiumVoice) utterance.voice = premiumVoice;
-    
-    utterance.pitch = 1.0;
-    utterance.rate = 1.05;
-    
-    utterance.onend = () => {
-      setState('idle');
+    return () => {
+      if (synthRef.current) synthRef.current.cancel();
+      if (recognitionRef.current) recognitionRef.current.abort();
     };
-    
-    synthRef.current.speak(utterance);
+  }, [state]);
+
+  const toggleListening = () => {
+    if (state === 'listening') {
+      recognitionRef.current?.stop();
+    } else {
+      setTranscript('');
+      setResponse('');
+      setState('listening');
+      recognitionRef.current?.start();
+    }
   };
 
   const getOrbStateClasses = () => {
